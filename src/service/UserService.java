@@ -7,8 +7,8 @@ import exceptions.NetworkException;
 import repository.Repository;
 import validation.Validator;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Optional;
+import java.util.stream.StreamSupport;
 
 /**
  * Service managing user-related business operations
@@ -37,9 +37,8 @@ public class UserService {
      * @throws IllegalArgumentException if any argument is null
      */
     public void addUser(String username, String firstName, String lastName) {
-        if (userRepository.find(username) != null) {
-            throw new NetworkException("User with username: " + username + " already exists");
-        }
+        Optional.ofNullable(userRepository.find(username)).ifPresent(existing-> {throw new NetworkException("User with username: " + username + " already exists");
+        });
         User user = new User(username, firstName, lastName);
         userValidator.validate(user);
         userRepository.save(user);
@@ -53,21 +52,10 @@ public class UserService {
      * @throws IllegalArgumentException if username is null
      */
     public void removeUser(String username) {
-        User user = userRepository.find(username);
-        if (user == null) {
-            throw new NetworkException("User: " + username + "does not exist." );
-        }
+        Optional.ofNullable(userRepository.find(username)).orElseThrow(()->new NetworkException("User: " + username + "does not exist." ));
 
-        List<Tuple<String, String>> friendshipsToDelete = new ArrayList<>();
-        for (Friendship friendship : friendshipRepository.findAll()) {
-            if (friendship.getUsername1().equals(username) || friendship.getUsername2().equals(username)) {
-                friendshipsToDelete.add(friendship.getId());
-            }
-        }
-        for (Tuple<String, String> friendshipId : friendshipsToDelete) {
-            friendshipRepository.delete(friendshipId);
-        }
-
+        StreamSupport.stream(friendshipRepository.findAll().spliterator(),false).filter(f->f.getUsername1().equals(username) || f.getUsername2().equals(username))
+                        .map(Friendship::getId).toList().forEach(friendshipRepository::delete);
         userRepository.delete(username);
     }
 

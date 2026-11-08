@@ -2,6 +2,11 @@ package repository;
 
 import domain.Entity;
 
+import java.util.List;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
+
 /**
  * Generic CRUD Repository Interface
  * @param <ID> the entity identifier type
@@ -21,6 +26,16 @@ public interface Repository<ID, E extends Entity<ID>> {
      * @return an iterable containing all entities
      */
     Iterable<E> findAll();
+
+    /**
+     * Finds all entities that satisfy a given filtering condition.
+     * @param filter the predicate used to filter entities
+     * @return a list containing all entities matching the condition
+     */
+    default List<E> findAll(Predicate<E> filter)
+    {
+        return StreamSupport.stream(findAll().spliterator(),false).filter(filter).collect(Collectors.toList());
+    }
 
     /**
      * Saves a new entity in the repository

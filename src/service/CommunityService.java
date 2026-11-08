@@ -6,9 +6,12 @@ import domain.User;
 import repository.Repository;
 
 import java.util.*;
+import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
 
 /**
- * Service providing graph analysis algorithms on the network.
+ - Service providing graph analysis algorithms on the network.
+
  */
 public class CommunityService {
     private final Repository<String, User> userRepository;
@@ -21,34 +24,44 @@ public class CommunityService {
     }
 
     private Map<String, List<String>> buildAdjacencyList() {
-        Map<String, List<String>> adjList = new HashMap<>();
-        for (User u : userRepository.findAll()) {
-            adjList.put(u.getUsername(), new ArrayList<>());
-        }
-        for (Friendship f : friendshipRepository.findAll()) {
-            adjList.get(f.getUsername1()).add(f.getUsername2());
-            adjList.get(f.getUsername2()).add(f.getUsername1());
-        }
+        Map<String, List<String>> adjList = StreamSupport.stream(userRepository.findAll().spliterator(), false)
+                .collect(Collectors.toMap(User::getUsername, u -> new ArrayList<>()));
+
+        StreamSupport.stream(friendshipRepository.findAll().spliterator(), false)
+                .forEach(f -> {
+                    adjList.computeIfPresent(f.getUsername1(), (k, neighbors) -> {
+                        neighbors.add(f.getUsername2());
+                        return neighbors;
+                    });
+                    adjList.computeIfPresent(f.getUsername2(), (k, neighbors) -> {
+                        neighbors.add(f.getUsername1());
+                        return neighbors;
+                    });
+                });
+
         return adjList;
     }
 
+    private List<List<String>> getAllComponents(Map<String, List<String>> adjList) {
+        Set<String> visited = new HashSet<>();
+        List<List<String>> components = new ArrayList<>();
+
+        adjList.keySet().stream()
+                .filter(user -> !visited.contains(user))
+                .forEach(user -> components.add(bfs(user, adjList, visited)));
+
+        return components;
+    }
+
     /**
-     * Computes the total number of connected components in the social graph.
+     - Computes the total number of connected components in the social graph.
+
      *
-     * @return the number of separate communities
+     -
+     @return the number of separate communities
      */
     public int getNumberOfCommunities() {
-        Map<String, List<String>> adjList = buildAdjacencyList();
-        Set<String> visited = new HashSet<>();
-        int count = 0;
-
-        for (String user : adjList.keySet()) {
-            if (!visited.contains(user)) {
-                bfs(user, adjList, visited);
-                count++;
-            }
-        }
-        return count;
+        return getAllComponents(buildAdjacencyList()).size();
     }
 
     private List<String> bfs(String startNode, Map<String, List<String>> adjList, Set<String> visited) {
@@ -60,61 +73,45 @@ public class CommunityService {
         while (!queue.isEmpty()) {
             String node = queue.poll();
             component.add(node);
-            for (String neighbor : adjList.get(node)) {
-                if (!visited.contains(neighbor)) {
-                    visited.add(neighbor);
-                    queue.add(neighbor);
-                }
-            }
+            adjList.getOrDefault(node, Collections.emptyList()).stream()
+                    .filter(visited::add)
+                    .forEach(queue::add);
         }
         return component;
     }
 
     /**
-     * Finds the most sociable community, defined as the connected component
-     * having the longest simple path.
+     - Finds the most sociable community, defined as the connected component
+
+     - having the longest simple path.
+
      *
-     * @return a list containing the usernames of the members in the most sociable community
+     -
+     @return a list containing the usernames of the members in the most sociable community
      */
     public List<String> getMostSociableCommunity() {
         Map<String, List<String>> adjList = buildAdjacencyList();
-        Set<String> globalVisited = new HashSet<>();
-        List<String> mostSociableComponent = new ArrayList<>();
-        int maxSociability = -1;
+        List<List<String>> components = getAllComponents(adjList);
 
-        for (String user : adjList.keySet()) {
-            if (!globalVisited.contains(user)) {
-                List<String> component = bfs(user, adjList, globalVisited);
-                int longestPathInComponent = getLongestPathInComponent(component, adjList);
-                if (longestPathInComponent > maxSociability) {
-                    maxSociability = longestPathInComponent;
-                    mostSociableComponent = component;
-                }
-            }
-        }
-        return mostSociableComponent;
+        return components.stream()
+                .max(Comparator.comparingInt(component -> getLongestPathInComponent(component, adjList)))
+                .orElseGet(ArrayList::new);
     }
 
     private int getLongestPathInComponent(List<String> component, Map<String, List<String>> adjList) {
-        int maxPath = 0;
-        for (String node : component) {
-            Set<String> visited = new HashSet<>();
-            int currentMax = findLongestPathFromNode(node, adjList, visited);
-            if (currentMax > maxPath) {
-                maxPath = currentMax;
-            }
-        }
-        return maxPath;
+        return component.stream()
+                .mapToInt(node -> findLongestPathFromNode(node, adjList, new HashSet<>()))
+                .max()
+                .orElse(0);
     }
 
     private int findLongestPathFromNode(String current, Map<String, List<String>> adjList, Set<String> visited) {
         visited.add(current);
-        int maxPath = 0;
-        for (String neighbor : adjList.get(current)) {
-            if (!visited.contains(neighbor)) {
-                maxPath = Math.max(maxPath, 1 + findLongestPathFromNode(neighbor, adjList, visited));
-            }
-        }
+        int maxPath = adjList.getOrDefault(current, Collections.emptyList()).stream()
+                .filter(neighbor -> !visited.contains(neighbor))
+                .mapToInt(neighbor -> 1 + findLongestPathFromNode(neighbor, adjList, visited))
+                .max()
+                .orElse(0);
         visited.remove(current);
         return maxPath;
     }

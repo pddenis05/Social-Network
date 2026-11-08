@@ -84,14 +84,10 @@ public class ConsoleUI {
                         System.out.println("The most sociable community has the users: " + community);
                         break;
                     case "7":
-                        for (User u : userService.getAllUsers()) {
-                            System.out.println(u);
-                        }
+                        userService.getAllUsers().forEach(System.out::println);
                         break;
                     case "8":
-                        for (Friendship f : friendshipService.getAllFriendships()) {
-                            System.out.println(f);
-                        }
+                        friendshipService.getAllFriendships().forEach(System.out::println);
                         break;
                     case "0":
                         return;

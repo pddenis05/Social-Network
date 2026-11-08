@@ -8,7 +8,11 @@ import validation.Validator;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.EnumMap;
+import java.util.Map;
+import java.util.Optional;
 import java.util.Properties;
+import java.util.function.Function;
 
 /**
  * Simple Factory providing repository instances according to the configured persistence strategy.
@@ -16,11 +20,17 @@ import java.util.Properties;
 public class RepositoryFactory {
     private final RepositoryType repositoryType;
     private final Properties properties;
+    private final Map<RepositoryType, Function<Validator<User>, Repository<String, User>>> userRepoCreator =
+            new EnumMap<>(RepositoryType.class);
+    private final Map<RepositoryType, Function<Validator<Friendship>, Repository<Tuple<String, String>, Friendship>>> friendshipRepoCreator =
+            new EnumMap<>(RepositoryType.class);
+
 
     public RepositoryFactory() {
         this.properties = new Properties();
         loadProperties();
         this.repositoryType = resolveRepositoryType();
+        initCreators();
     }
 
     private void loadProperties() {
@@ -54,6 +64,18 @@ public class RepositoryFactory {
         return value.trim();
     }
 
+    private void initCreators() {
+        userRepoCreator.put(RepositoryType.MEMORY, userValidator -> new InMemoryRepository<>());
+        userRepoCreator.put(RepositoryType.FILE, userValidator -> new FileRepository<String,User>(getRequiredProperty("file.users"), userValidator,User::fromCsv,User::toCsv));
+        userRepoCreator.put(RepositoryType.DATABASE, validator -> new UserDBRepository(validator, getRequiredProperty("db.url"),
+                getRequiredProperty("db.user"), getRequiredProperty("db.password")));
+
+        friendshipRepoCreator.put(RepositoryType.MEMORY, friendshipValidator -> new InMemoryRepository<>());
+        friendshipRepoCreator.put(RepositoryType.FILE, friendshipValidator -> new FileRepository<Tuple<String,String>,Friendship>(getRequiredProperty("file.friendships"), friendshipValidator,Friendship::fromCsv,Friendship::toCsv));
+        friendshipRepoCreator.put(RepositoryType.DATABASE, validator -> new FriendshipDBRepository(validator, getRequiredProperty("db.url"),
+                getRequiredProperty("db.user"), getRequiredProperty("db.password")));
+    }
+
     /**
      * Creates an abstract user repository matching the configured strategy.
      *
@@ -61,21 +83,9 @@ public class RepositoryFactory {
      * @return an instance fulfilling the generic Repository contract
      * @throws RepositoryException if required configuration values are missing or invalid
      */
-    public Repository<String, User> createUtilizatorRepository(Validator<User> validator) {
-        switch (repositoryType) {
-            case MEMORY:
-                return new InMemoryRepository<String, User>();
-            case FILE:
-                String userFile = getRequiredProperty("file.users");
-                return new UserFileRepository(userFile, validator);
-            case DATABASE:
-                String url = getRequiredProperty("db.url");
-                String user = getRequiredProperty("db.user");
-                String pass = getRequiredProperty("db.password");
-                return new UserDBRepository(validator, url, user, pass);
-            default:
-                throw new RepositoryException("Unsupported repository type: " + repositoryType);
-        }
+    public Repository<String, User> createUserRepository(Validator<User> validator) {
+        return Optional.ofNullable(userRepoCreator.get(repositoryType)).map(creator -> creator.apply(validator))
+                .orElseThrow(() -> new RepositoryException("Unsupported repository type: " + repositoryType));
     }
 
     /**
@@ -85,20 +95,8 @@ public class RepositoryFactory {
      * @return an instance fulfilling the generic Repository contract
      * @throws RepositoryException if required configuration values are missing or invalid
      */
-    public Repository<Tuple<String, String>, Friendship> createPrietenieRepository(Validator<Friendship> validator) {
-        switch (repositoryType) {
-            case MEMORY:
-                return new InMemoryRepository<Tuple<String, String>, Friendship>();
-            case FILE:
-                String friendshipFile = getRequiredProperty("file.friendships");
-                return new FriendshipFileRepository(friendshipFile, validator);
-            case DATABASE:
-                String url = getRequiredProperty("db.url");
-                String user = getRequiredProperty("db.user");
-                String pass = getRequiredProperty("db.password");
-                return new FriendshipDBRepository(validator, url, user, pass);
-            default:
-                throw new RepositoryException("Unsupported repository type: " + repositoryType);
-        }
+    public Repository<Tuple<String, String>, Friendship> createFriendshipRepository(Validator<Friendship> validator) {
+        return Optional.ofNullable(friendshipRepoCreator.get(repositoryType)).map(creator -> creator.apply(validator))
+                .orElseThrow(() -> new RepositoryException("Unsupported repository type: " + repositoryType));
     }
 }

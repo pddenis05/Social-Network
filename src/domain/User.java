@@ -61,4 +61,15 @@ public class User extends Entity<String>{
                 ", last name='" + lastName + '\'' +
                 '}';
     }
+    public static User fromCsv(String line) {
+        String[] tokens = line.split(";");
+        if (tokens.length < 3) {
+            throw new IllegalArgumentException("Invalid user format. Expected username;firstName;lastName");
+        }
+        return new User(tokens[0].trim(), tokens[1].trim(), tokens[2].trim());
+    }
+
+    public static String toCsv(User user) {
+        return user.getUsername() + ";" + user.getFirstName() + ";" + user.getLastName();
+    }
 }

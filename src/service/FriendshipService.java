@@ -7,6 +7,8 @@ import exceptions.NetworkException;
 import repository.Repository;
 import validation.Validator;
 
+import java.util.Optional;
+
 /**
  * Service managing friendship relations within the network
  */
@@ -33,19 +35,19 @@ public class FriendshipService {
      * @throws IllegalArgumentException if either username is null
      */
     public void addFriendship(String username1, String username2) {
-        User u1 = userRepository.find(username1);
-        User u2 = userRepository.find(username2);
-        if (u1 == null || u2 == null) {
-            throw new NetworkException("One or both users already exists.");
-        }
+        Optional.ofNullable(userRepository.find(username1))
+                .orElseThrow(() -> new NetworkException("User " + username1 + " does not exist."));
+
+        Optional.ofNullable(userRepository.find(username2))
+                .orElseThrow(() -> new NetworkException("User " + username2 + " does not exist."));
 
         Friendship friendship = new Friendship(username1, username2);
         friendshipValidator.validate(friendship);
 
-        if (friendshipRepository.find(friendship.getId()) != null) {
-            throw new NetworkException("The friendship already exists.");
-        }
-
+        Optional.ofNullable(friendshipRepository.find(friendship.getId()))
+                .ifPresent(f -> {
+                    throw new NetworkException("The friendship already exists.");
+                });
         friendshipRepository.save(friendship);
     }
 
@@ -59,10 +61,8 @@ public class FriendshipService {
      */
     public void removeFriendship(String username1, String username2) {
         Friendship friendship = new Friendship(username1, username2);
-        Friendship removed = friendshipRepository.delete(friendship.getId());
-        if (removed == null) {
-            throw new NetworkException("The friendship does not exist.");
-        }
+        Optional.ofNullable(friendshipRepository.delete(friendship.getId()))
+                .orElseThrow(() -> new NetworkException("The friendship does not exist."));
     }
 
     /**

@@ -1,6 +1,7 @@
 package domain;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeParseException;
 import java.util.Objects;
 
 /**
@@ -54,5 +55,23 @@ public class Friendship extends Entity<Tuple<String, String>> {
                 ", user2='" + getUsername2() + '\'' +
                 ", date='" + getDate() + '\'' +
                 '}';
+    }
+    public static Friendship fromCsv(String line) {
+        String[] tokens = line.split(";");
+        if (tokens.length < 3) {
+            throw new IllegalArgumentException("Invalid friendship row, expected 3 fields.");
+        }
+        String user1 = tokens[0].trim();
+        String user2 = tokens[1].trim();
+        try {
+            LocalDateTime date = LocalDateTime.parse(tokens[2].trim());
+            return new Friendship(user1, user2, date);
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException("Invalid date format: " + tokens[2], e);
+        }
+    }
+
+    public static String toCsv(Friendship entity) {
+        return entity.getUsername1() + ";" + entity.getUsername2() + ";" + entity.getDate();
     }
 }
