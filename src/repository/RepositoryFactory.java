@@ -34,11 +34,16 @@ public class RepositoryFactory {
     }
 
     private void loadProperties() {
-        try (InputStream input = getClass().getClassLoader().getResourceAsStream("resources/config.properties")) {
-            if (input == null) {
+        try (InputStream input = getClass().getClassLoader().getResourceAsStream("config.properties")) {
+            InputStream stream = input != null
+                    ? input
+                    : getClass().getClassLoader().getResourceAsStream("resources/config.properties");
+            if (stream == null) {
                 throw new RepositoryException("Configuration file 'config.properties' not found in resources.");
             }
-            properties.load(input);
+            try (InputStream activeStream = stream) {
+                properties.load(activeStream);
+            }
         } catch (IOException e) {
             throw new RepositoryException("Failed to read 'config.properties'.", e);
         }

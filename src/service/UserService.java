@@ -36,12 +36,13 @@ public class UserService {
      * @throws NetworkException if a user with the same username already exists
      * @throws IllegalArgumentException if any argument is null
      */
-    public void addUser(String username, String firstName, String lastName) {
+    public User addUser(String username, String firstName, String lastName) {
         Optional.ofNullable(userRepository.find(username)).ifPresent(existing-> {throw new NetworkException("User with username: " + username + " already exists");
         });
         User user = new User(username, firstName, lastName);
         userValidator.validate(user);
         userRepository.save(user);
+        return user;
     }
 
     /**

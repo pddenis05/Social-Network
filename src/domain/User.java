@@ -8,9 +8,14 @@ import java.util.Objects;
 public class User extends Entity<String>{
     private String firstName;
     private String lastName;
+    private Long id;
 
-    public User(String username, String firstName, String lastName)
-    {
+    public User(String username, String firstName, String lastName) {
+        this(null, username, firstName, lastName);
+    }
+
+    public User(Long dbId, String username, String firstName, String lastName) {
+        this.id = dbId;
         this.setId(username);
         this.firstName = firstName;
         this.lastName = lastName;
@@ -20,7 +25,13 @@ public class User extends Entity<String>{
         return getId();
     }
 
-
+    public Long getIdDb() {
+        return id;
+    }
+    public void setIdDb(long id)
+    {
+        this.id = id;
+    }
     public void setUsername(String username) {
         setId(username);
     }
@@ -55,11 +66,19 @@ public class User extends Entity<String>{
 
     @Override
     public String toString() {
-        return "User{" +
-                "username='" + getId() + '\'' +
-                ", first name='" + firstName + '\'' +
-                ", last name='" + lastName + '\'' +
-                '}';
+            if (id != null) {
+                return "User{" +
+                        "id=" + id +
+                        ", username='" + getId() + '\'' +
+                        ", first name='" + firstName + '\'' +
+                        ", last name='" + lastName + '\'' +
+                        '}';
+            }
+            return "User{" +
+                    "username='" + getId() + '\'' +
+                    ", first name='" + firstName + '\'' +
+                    ", last name='" + lastName + '\'' +
+                    '}';
     }
     public static User fromCsv(String line) {
         String[] tokens = line.split(";");

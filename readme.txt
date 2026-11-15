@@ -97,3 +97,17 @@
  5)Bucle pastrate si justificare:
  -Bucla 'while(true)' din consola : pastrata pt executia meniului interactiv
  -Bucla 'while(!queue.isEmpty())' din alg BFS : pastrata ca exploarare clasica pe coada FIFO, rescrierea ei recursiva aducand complexitate nejustificata
+
+ --Laborator 5
+
+ Justificare decizii de proiectare:
+
+ 1) Am ales sa continui utilizarea ca cheie primara a username ului, deoarece permite o experienta mai placuta de gestionare a prieteniilor; am adaugat pentru user
+ un camp nou id, care primeste id ul de la baza de date si il afiseaza, iar in cazul in care rulam aplicatia in mod FILE, campul este dat ca null de catre constructor
+ 2) Relatia dintre prietenii este simetrica, de aceea am pous CHECK id1<id2, astfel nu permit inserarea de auto-prietenie si nici duplicate de tipul (1-2) (2-1)
+ 3) Logica la nivel de BD se face cu id uri numerice, iar in restul aplicatiei ne folosim de functia extractFriendship pentru a adapta la tuplul de tip String,String
+ 4) Am ales stergerea in cascada deoarece:
+ -Integritate garantata atomic la nivel de SGBD
+ -Evita multiple interogari DELETE din aplicatie si pastreaza Service ul independent de modul de stocare
+ 5) Tratarea exceptiilor SQLException: convertite prin translateSqlException(), aplicatia distinge problema in functie de codul 'SQLState', afisand in consola mesaje clare
+ de eroare

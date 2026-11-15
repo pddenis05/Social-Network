@@ -51,8 +51,8 @@ public class ConsoleUI {
                         String firstName = scanner.nextLine().trim();
                         System.out.print("Last name: ");
                         String lastName = scanner.nextLine().trim();
-                        userService.addUser(us, firstName, lastName);
-                        System.out.println("User added.");
+                        User addedUser = userService.addUser(us, firstName, lastName);
+                        System.out.println("User added: " + addedUser);
                         break;
                     case "2":
                         System.out.print("Username of the user to be deleted: ");
