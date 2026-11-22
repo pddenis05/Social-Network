@@ -4,7 +4,10 @@ import domain.Friendship;
 import domain.Tuple;
 import domain.User;
 import exceptions.NetworkException;
+import repository.FriendshipDBRepository;
 import repository.Repository;
+import utils.paging.Page;
+import utils.paging.Pageable;
 import validation.Validator;
 
 import java.util.Optional;
@@ -72,5 +75,37 @@ public class FriendshipService {
      */
     public Iterable<Friendship> getAllFriendships() {
         return friendshipRepository.findAll();
+    }
+
+
+    /**
+     * Retrieves a paginated list of friends for a specific user.
+     * Supported only when using {@link FriendshipDBRepository} (DATABASE mode).
+     *
+     * @param username   the unique username of the user whose friends are queried
+     * @param pageNumber zero-based page index (must be equal or bigger than 0)
+     * @param pageSize   maximum number of friends per page (must be bigger than 0)
+     * @return a {@link Page} containing the user's friends on the requested page and the total count
+     * @throws IllegalArgumentException      if username is null/blank, user does not exist, pageNumber smaller than 0, or pageSize equal or smaller than 0
+     * @throws UnsupportedOperationException if the configured repository does not support pagination
+     */
+    public Page<User> getFriendsOnPage(String username, int pageNumber, int pageSize) {
+        if (username == null || username.isBlank()) {
+            throw new IllegalArgumentException("Username cannot be empty.");
+        }
+        Pageable pageable = new Pageable(pageNumber, pageSize);
+
+        User user = userRepository.find(username);
+        if (user == null) {
+            throw new IllegalArgumentException("User '" + username + "' does not exist.");
+        }
+        if (user.getIdDb() == null) {
+            throw new UnsupportedOperationException("Pagination is only supported in DATABASE mode.");
+        }
+
+        if (friendshipRepository instanceof FriendshipDBRepository) {
+            return ((FriendshipDBRepository) friendshipRepository).findFriendsOnPage(user.getIdDb(), pageable);
+        }
+        throw new UnsupportedOperationException("Pagination is only supported in DATABASE mode.");
     }
 }

@@ -104,4 +104,32 @@ public class RepositoryFactory {
         return Optional.ofNullable(friendshipRepoCreator.get(repositoryType)).map(creator -> creator.apply(validator))
                 .orElseThrow(() -> new RepositoryException("Unsupported repository type: " + repositoryType));
     }
+
+    /**
+     * Returns the configured persistence strategy type.
+     *
+     * @return the active {@link RepositoryType}
+     */
+    public RepositoryType getRepositoryType() {
+        return repositoryType;
+    }
+
+    /**
+     * Reads and validates the configured page size from {@code config.properties}.
+     *
+     * @return the positive page size configured under {@code page.size}
+     * @throws RepositoryException if {@code page.size} is missing, non-numeric, or not positive
+     */
+    public int getPageSize() {
+        String rawPageSize = getRequiredProperty("page.size");
+        try {
+            int pageSize = Integer.parseInt(rawPageSize);
+            if (pageSize <= 0) {
+                throw new RepositoryException("Configuration property 'page.size' must be greater than 0.");
+            }
+            return pageSize;
+        } catch (NumberFormatException e) {
+            throw new RepositoryException("Invalid integer value for 'page.size' in config.properties: " + rawPageSize, e);
+        }
+    }
 }

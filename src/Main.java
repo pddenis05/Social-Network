@@ -31,7 +31,7 @@ public class Main {
         FriendshipService friendshipService = new FriendshipService(userRepo, friendshipRepo, friendshipValidator);
         CommunityService communityService = new CommunityService(userRepo, friendshipRepo);
 
-        ConsoleUI ui = new ConsoleUI(userService, friendshipService, communityService);
+        ConsoleUI ui = new ConsoleUI(userService, friendshipService, communityService, factory.getRepositoryType(), factory.getPageSize());
         ui.run();
     }
 }

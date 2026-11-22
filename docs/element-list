@@ -4,4 +4,5 @@ exceptions
 repository
 service
 ui
+utils.paging
 validation

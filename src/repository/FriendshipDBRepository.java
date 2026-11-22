@@ -1,7 +1,10 @@
 package repository;
 import domain.Friendship;
 import domain.Tuple;
+import domain.User;
 import exceptions.RepositoryException;
+import utils.paging.Page;
+import utils.paging.Pageable;
 import validation.Validator;
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -119,6 +122,59 @@ public class FriendshipDBRepository implements Repository<Tuple<String, String>,
             return friendships;
         } catch (SQLException e) {
             throw RepositoryException.translateSqlException("retrieving all friendships", e);        }
+    }
+
+    /**
+     * Retrieves a paginated list of friends for a given user using a single SQL query with JOIN.
+     *
+     * @param userId   the numeric database identifier of the user
+     * @param pageable the pagination parameters
+     * @return a {@link Page} of {@link User} objects representing the user's friends
+     * @throws IllegalArgumentException if userId or pageable is null
+     * @throws RepositoryException      if a database access error occurs
+     */
+    public Page<User> findFriendsOnPage(Long userId, Pageable pageable) {
+        if (userId == null) {
+            throw new IllegalArgumentException("User database id cannot be null.");
+        }
+        if (pageable == null) {
+            throw new IllegalArgumentException("Pageable cannot be null.");
+        }
+
+        String sql = "SELECT u.id, u.username, u.first_name, u.last_name, COUNT(*) OVER() AS total_count " +
+                "FROM friendships f " +
+                "JOIN users u ON u.id = CASE WHEN f.id1 = ? THEN f.id2 ELSE f.id1 END " +
+                "WHERE f.id1 = ? OR f.id2 = ? " +
+                "ORDER BY u.id LIMIT ? OFFSET ?";
+
+        List<User> friends = new ArrayList<>();
+        int totalCount = 0;
+
+        try (Connection connection = getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setLong(1, userId);
+            ps.setLong(2, userId);
+            ps.setLong(3, userId);
+            ps.setInt(4, pageable.getPageSize());
+            ps.setInt(5, pageable.getPageNumber() * pageable.getPageSize());
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    if (totalCount == 0) {
+                        totalCount = rs.getInt("total_count");
+                    }
+                    friends.add(new User(
+                            rs.getLong("id"),
+                            rs.getString("username"),
+                            rs.getString("first_name"),
+                            rs.getString("last_name")
+                    ));
+                }
+            }
+            return new Page<>(friends, totalCount);
+        } catch (SQLException e) {
+            throw RepositoryException.translateSqlException("retrieving friends page", e);
+        }
     }
 
     /**

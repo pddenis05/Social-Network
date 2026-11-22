@@ -1,6 +1,8 @@
 package repository;
 import domain.User;
 import exceptions.RepositoryException;
+import utils.paging.Page;
+import utils.paging.Pageable;
 import validation.Validator;
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -15,7 +17,7 @@ import java.util.Objects;
 /**
  * PostgreSQL JDBC repository implementation for {@link User} entities.
  */
-public class UserDBRepository implements Repository<String, User> {
+public class UserDBRepository implements PagingRepository<String, User> {
     private final Validator<User> validator;
     private final String url;
     private final String username;
@@ -72,7 +74,8 @@ public class UserDBRepository implements Repository<String, User> {
                 return null;
             }
         } catch (SQLException e) {
-            throw RepositoryException.translateSqlException("finding user", e);        }
+            throw RepositoryException.translateSqlException("finding user", e);
+        }
     }
 
     /**
@@ -93,8 +96,51 @@ public class UserDBRepository implements Repository<String, User> {
             }
             return users;
         } catch (SQLException e) {
-            throw RepositoryException.translateSqlException("retrieving all users", e);        }
+            throw RepositoryException.translateSqlException("retrieving all users", e);
+        }
     }
+
+    /**
+     * Retrieves a paginated subset of users together with the total user count using a single connection.
+     *
+     * @param pageable the pagination parameters
+     * @return a {@link Page} of {@link User} entities
+     * @throws IllegalArgumentException if pageable is null
+     * @throws RepositoryException      if a database access error occurs
+     */
+    @Override
+    public Page<User> findAllOnPage(Pageable pageable) {
+        if (pageable == null) {
+            throw new IllegalArgumentException("Pageable cannot be null.");
+        }
+        String countSql = "SELECT COUNT(*) AS total FROM users";
+        String pageSql = "SELECT id, username, first_name, last_name FROM users ORDER BY id LIMIT ? OFFSET ?";
+        List<User> users = new ArrayList<>();
+        int totalCount = 0;
+
+        try (Connection connection = getConnection()) {
+            try (PreparedStatement countPs = connection.prepareStatement(countSql);
+                 ResultSet countRs = countPs.executeQuery()) {
+                if (countRs.next()) {
+                    totalCount = countRs.getInt("total");
+                }
+            }
+
+            try (PreparedStatement pagePs = connection.prepareStatement(pageSql)) {
+                pagePs.setInt(1, pageable.getPageSize());
+                pagePs.setInt(2, pageable.getPageNumber() * pageable.getPageSize());
+                try (ResultSet rs = pagePs.executeQuery()) {
+                    while (rs.next()) {
+                        users.add(extractUser(rs));
+                    }
+                }
+            }
+            return new Page<>(users, totalCount);
+        } catch (SQLException e) {
+            throw RepositoryException.translateSqlException("retrieving users page", e);
+        }
+    }
+
 
     /**
      * Validates and persists a new user, populating its database-generated numeric id.
