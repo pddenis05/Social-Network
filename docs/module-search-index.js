@@ -1,1 +1,1 @@
-moduleSearchIndex = [];updateSearchResults();
+moduleSearchIndex = [{"l":"ro.ubbcluj.map.socialnetwork"}];updateSearchResults();

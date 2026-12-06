@@ -33,3 +33,4 @@ src/resources/config.properties
 
 .gradle/
 build/
+.idea/

@@ -10,10 +10,22 @@ repositories {
     mavenCentral()
 }
 
+def javafxVersion = '24'
+def fxPlatform = 'win'
+
 dependencies {
     implementation 'org.postgresql:postgresql:42.7.7'
+    implementation "org.openjfx:javafx-base:${javafxVersion}:${fxPlatform}"
+    implementation "org.openjfx:javafx-graphics:${javafxVersion}:${fxPlatform}"
+    implementation "org.openjfx:javafx-controls:${javafxVersion}:${fxPlatform}"
+    implementation "org.openjfx:javafx-fxml:${javafxVersion}:${fxPlatform}"
+
     testImplementation platform('org.junit:junit-bom:5.10.0')
     testImplementation 'org.junit.jupiter:junit-jupiter'
+}
+
+java {
+    modularity.inferModulePath = true
 }
 
 sourceSets {
@@ -29,8 +41,14 @@ sourceSets {
 
 run {
     standardInput = System.in
+    jvmArgs += ['--enable-native-access=javafx.graphics']
 }
 
 application {
-    mainClass = 'Main'
+    mainModule = 'ro.ubbcluj.map.socialnetwork'
+    mainClass = 'ui.StartApplication'
+}
+
+test {
+    useJUnitPlatform()
 }

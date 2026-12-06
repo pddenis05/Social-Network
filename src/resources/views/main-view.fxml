@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<HBox spacing="16.0" prefWidth="960.0" prefHeight="560.0"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="controller.MainController">
+    <padding>
+        <Insets top="16.0" right="16.0" bottom="16.0" left="16.0"/>
+    </padding>
+
+    <!-- Left Panel: Paginated Users Table (CRUD) -->
+    <VBox spacing="10.0" prefWidth="440.0" HBox.hgrow="ALWAYS">
+        <Label text="Network Users" style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
+
+        <TableView fx:id="usersTable" VBox.vgrow="ALWAYS">
+            <columns>
+                <TableColumn fx:id="userUsernameCol" text="Username" prefWidth="130.0"/>
+                <TableColumn fx:id="userFirstNameCol" text="First Name" prefWidth="145.0"/>
+                <TableColumn fx:id="userLastNameCol" text="Last Name" prefWidth="145.0"/>
+            </columns>
+        </TableView>
+
+        <HBox alignment="CENTER_LEFT" spacing="10.0">
+            <Button fx:id="prevUsersBtn" text="&lt; Previous" onAction="#handlePrevUsersPage"/>
+            <Label fx:id="usersPageLabel" text="Page 1 of 1"/>
+            <Button fx:id="nextUsersBtn" text="Next &gt;" onAction="#handleNextUsersPage"/>
+        </HBox>
+
+        <HBox spacing="10.0">
+            <Button text="Add User" onAction="#handleAddUser"
+                    style="-fx-background-color: #2563eb; -fx-text-fill: white; -fx-font-weight: bold;"/>
+            <Button text="Update User" onAction="#handleUpdateUser"
+                    style="-fx-background-color: #d97706; -fx-text-fill: white; -fx-font-weight: bold;"/>
+            <Button text="Delete User" onAction="#handleDeleteUser"
+                    style="-fx-background-color: #dc2626; -fx-text-fill: white;"/>
+        </HBox>
+    </VBox>
+
+    <Separator orientation="VERTICAL"/>
+
+    <!-- Right Panel: Selected User's Friends (Paginated) & Received Friend Requests -->
+    <VBox spacing="12.0" prefWidth="480.0" HBox.hgrow="ALWAYS">
+        <Label fx:id="selectedUserLabel" text="Select a user from the table"
+               style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
+
+        <!-- Send Friend Request Bar -->
+        <HBox alignment="CENTER_LEFT" spacing="8.0">
+            <Label text="Invite user:"/>
+            <ComboBox fx:id="targetUserCombo" promptText="Choose user" prefWidth="180.0"/>
+            <Button text="Send Friend Request" onAction="#handleSendFriendRequest"
+                    style="-fx-background-color: #2563eb; -fx-text-fill: white;"/>
+        </HBox>
+
+        <!-- Paginated Friends Table -->
+        <Label text="Friends (Paginated)" style="-fx-font-weight: bold;"/>
+        <TableView fx:id="friendsTable" prefHeight="190.0" VBox.vgrow="ALWAYS">
+            <columns>
+                <TableColumn fx:id="friendUsernameCol" text="Username" prefWidth="140.0"/>
+                <TableColumn fx:id="friendFirstNameCol" text="First Name" prefWidth="160.0"/>
+                <TableColumn fx:id="friendLastNameCol" text="Last Name" prefWidth="160.0"/>
+            </columns>
+        </TableView>
+
+        <HBox alignment="CENTER_LEFT" spacing="10.0">
+            <Button fx:id="prevFriendsBtn" text="&lt; Previous" onAction="#handlePrevFriendsPage"/>
+            <Label fx:id="friendsPageLabel" text="Page 1 of 1"/>
+            <Button fx:id="nextFriendsBtn" text="Next &gt;" onAction="#handleNextFriendsPage"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button text="Remove Friend" onAction="#handleRemoveFriend"/>
+        </HBox>
+
+        <!-- Received Friend Requests Table -->
+        <Label text="Received Friend Requests" style="-fx-font-weight: bold;"/>
+        <TableView fx:id="receivedRequestsTable" prefHeight="190.0" VBox.vgrow="ALWAYS">
+            <columns>
+                <TableColumn fx:id="reqFromCol" text="From" prefWidth="140.0"/>
+                <TableColumn fx:id="reqStatusCol" text="Status" prefWidth="120.0"/>
+                <TableColumn fx:id="reqDateCol" text="Date" prefWidth="200.0"/>
+            </columns>
+        </TableView>
+
+        <HBox spacing="10.0">
+            <Button text="Accept" onAction="#handleAcceptRequest"
+                    style="-fx-background-color: #16a34a; -fx-text-fill: white; -fx-font-weight: bold;"/>
+            <Button text="Reject" onAction="#handleRejectRequest"
+                    style="-fx-background-color: #dc2626; -fx-text-fill: white;"/>
+        </HBox>
+    </VBox>
+</HBox>

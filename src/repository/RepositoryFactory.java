@@ -1,5 +1,6 @@
 package repository;
 
+import domain.FriendRequest;
 import domain.Friendship;
 import domain.Tuple;
 import domain.User;
@@ -13,6 +14,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Properties;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 /**
  * Simple Factory providing repository instances according to the configured persistence strategy.
@@ -23,6 +25,8 @@ public class RepositoryFactory {
     private final Map<RepositoryType, Function<Validator<User>, Repository<String, User>>> userRepoCreator =
             new EnumMap<>(RepositoryType.class);
     private final Map<RepositoryType, Function<Validator<Friendship>, Repository<Tuple<String, String>, Friendship>>> friendshipRepoCreator =
+            new EnumMap<>(RepositoryType.class);
+    private final Map<RepositoryType, Supplier<Repository<Long, FriendRequest>>> friendRequestRepoCreator =
             new EnumMap<>(RepositoryType.class);
 
 
@@ -79,6 +83,10 @@ public class RepositoryFactory {
         friendshipRepoCreator.put(RepositoryType.FILE, friendshipValidator -> new FileRepository<Tuple<String,String>,Friendship>(getRequiredProperty("file.friendships"), friendshipValidator,Friendship::fromCsv,Friendship::toCsv));
         friendshipRepoCreator.put(RepositoryType.DATABASE, validator -> new FriendshipDBRepository(validator, getRequiredProperty("db.url"),
                 getRequiredProperty("db.user"), getRequiredProperty("db.password")));
+
+        friendRequestRepoCreator.put(RepositoryType.MEMORY, InMemoryRepository::new);
+        friendRequestRepoCreator.put(RepositoryType.DATABASE, () -> new FriendRequestDBRepository(
+                getRequiredProperty("db.url"), getRequiredProperty("db.user"), getRequiredProperty("db.password")));
     }
 
     /**
@@ -102,6 +110,11 @@ public class RepositoryFactory {
      */
     public Repository<Tuple<String, String>, Friendship> createFriendshipRepository(Validator<Friendship> validator) {
         return Optional.ofNullable(friendshipRepoCreator.get(repositoryType)).map(creator -> creator.apply(validator))
+                .orElseThrow(() -> new RepositoryException("Unsupported repository type: " + repositoryType));
+    }
+
+    public Repository<Long, FriendRequest> createFriendRequestRepository() {
+        return Optional.ofNullable(friendRequestRepoCreator.get(repositoryType)).map(Supplier::get)
                 .orElseThrow(() -> new RepositoryException("Unsupported repository type: " + repositoryType));
     }
 

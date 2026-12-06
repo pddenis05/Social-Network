@@ -1,8 +1,11 @@
-unnamed package
+module:ro.ubbcluj.map.socialnetwork
+controller
 domain
 exceptions
+main
 repository
 service
 ui
+utils.observer
 utils.paging
 validation
