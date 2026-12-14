@@ -18,6 +18,7 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 import service.FriendshipRequestService;
 import service.FriendshipService;
+import service.ReportService;
 import service.UserService;
 import utils.observer.EntityChangeEvent;
 import utils.observer.Observer;
@@ -81,6 +82,7 @@ public class MainController {
     private UserService userService;
     private FriendshipService friendshipService;
     private FriendshipRequestService friendRequestService;
+    private ReportService reportService;
     private Stage primaryStage;
     private int pageSize;
 
@@ -136,17 +138,20 @@ public class MainController {
      * @param userService          service managing user CRUD operations
      * @param friendshipService    service managing friendships
      * @param friendRequestService service managing friend requests
+     * @param reportService        service generating analytical reports
      * @param primaryStage         the primary application window
      * @param pageSize             the number of records displayed per page
      */
     public void setServices(UserService userService,
                             FriendshipService friendshipService,
                             FriendshipRequestService friendRequestService,
+                            ReportService reportService,
                             Stage primaryStage,
                             int pageSize) {
         this.userService = userService;
         this.friendshipService = friendshipService;
         this.friendRequestService = friendRequestService;
+        this.reportService = reportService;
         this.primaryStage = primaryStage;
         this.pageSize = pageSize;
 
@@ -407,6 +412,26 @@ public class MainController {
             MessageAlert.showMessage(primaryStage, Alert.AlertType.INFORMATION, "Rejected", "Friend request rejected.");
         } catch (NetworkException | RepositoryException | IllegalArgumentException e) {
             MessageAlert.showErrorMessage(primaryStage, e.getMessage());
+        }
+    }
+
+    @FXML
+    private void handleOpenReports() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/reports-view.fxml"));
+            Scene scene = new Scene(loader.load());
+
+            Stage dialogStage = new Stage();
+            dialogStage.setTitle("Analytical Reports");
+            dialogStage.initModality(Modality.WINDOW_MODAL);
+            dialogStage.initOwner(primaryStage);
+            dialogStage.setScene(scene);
+
+            ReportsController controller = loader.getController();
+            controller.setService(reportService, dialogStage, selectedUser);
+            dialogStage.showAndWait();
+        } catch (IOException e) {
+            MessageAlert.showErrorMessage(primaryStage, "Could not open reports window: " + e.getMessage());
         }
     }
 }

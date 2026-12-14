@@ -87,6 +87,9 @@
                     style="-fx-background-color: #16a34a; -fx-text-fill: white; -fx-font-weight: bold;"/>
             <Button text="Reject" onAction="#handleRejectRequest"
                     style="-fx-background-color: #dc2626; -fx-text-fill: white;"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button text="Reports" onAction="#handleOpenReports"
+                    style="-fx-background-color: #7c3aed; -fx-text-fill: white; -fx-font-weight: bold;"/>
         </HBox>
     </VBox>
 </HBox>

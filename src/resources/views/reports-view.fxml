@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.chart.BarChart?>
+<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.scene.chart.NumberAxis?>
+<?import javafx.scene.chart.PieChart?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane prefHeight="620.0" prefWidth="880.0" xmlns="http://javafx.com/javafx/24" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="controller.ReportsController">
+    <top>
+        <VBox spacing="6.0">
+            <padding>
+                <Insets bottom="10.0" left="15.0" right="15.0" top="15.0"/>
+            </padding>
+            <Label fx:id="headerUserLabel" style="-fx-font-size: 16px; -fx-font-weight: bold;"
+                   text="Reports for: (No user selected)"/>
+            <Separator/>
+        </VBox>
+    </top>
+
+    <center>
+        <TabPane tabClosingPolicy="UNAVAILABLE">
+            <!-- R1: Activity History -->
+            <Tab text="R1: Activity History">
+                <VBox spacing="12.0">
+                    <padding>
+                        <Insets bottom="15.0" left="15.0" right="15.0" top="15.0"/>
+                    </padding>
+                    <HBox alignment="CENTER_LEFT" spacing="10.0">
+                        <Label text="From:"/>
+                        <DatePicker fx:id="startDatePicker" promptText="Start date"/>
+                        <Label text="To:"/>
+                        <DatePicker fx:id="endDatePicker" promptText="End date"/>
+                        <Button onAction="#handleGenerateHistory" text="Generate Report"/>
+                    </HBox>
+                    <TableView fx:id="historyTable" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="historyTypeCol" prefWidth="170.0" text="Activity Type"/>
+                            <TableColumn fx:id="historyUserCol" prefWidth="180.0" text="User"/>
+                            <TableColumn fx:id="historyStatusCol" prefWidth="140.0" text="Status"/>
+                            <TableColumn fx:id="historyDateCol" prefWidth="200.0" text="Date &amp; Time"/>
+                        </columns>
+                    </TableView>
+                </VBox>
+            </Tab>
+
+            <!-- R2: Top N Users -->
+            <Tab text="R2: Top N Users">
+                <VBox spacing="12.0">
+                    <padding>
+                        <Insets bottom="15.0" left="15.0" right="15.0" top="15.0"/>
+                    </padding>
+                    <HBox alignment="CENTER_LEFT" spacing="10.0">
+                        <Label text="Top N users:"/>
+                        <Spinner fx:id="topNSpinner" editable="true" prefWidth="100.0"/>
+                        <Button onAction="#handleGenerateTopN" text="Generate Report"/>
+                    </HBox>
+                    <TableView fx:id="topUsersTable" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="topRankCol" prefWidth="70.0" text="Rank"/>
+                            <TableColumn fx:id="topUsernameCol" prefWidth="170.0" text="Username"/>
+                            <TableColumn fx:id="topFirstNameCol" prefWidth="180.0" text="First Name"/>
+                            <TableColumn fx:id="topLastNameCol" prefWidth="180.0" text="Last Name"/>
+                            <TableColumn fx:id="topFriendsCountCol" prefWidth="140.0" text="Friends Count"/>
+                        </columns>
+                    </TableView>
+                </VBox>
+            </Tab>
+
+            <!-- R3: Friend Suggestions -->
+            <Tab text="R3: Friend Suggestions">
+                <VBox spacing="12.0">
+                    <padding>
+                        <Insets bottom="15.0" left="15.0" right="15.0" top="15.0"/>
+                    </padding>
+                    <HBox alignment="CENTER_LEFT" spacing="10.0">
+                        <Button onAction="#handleGenerateSuggestions" text="Generate Suggestions"/>
+                        <Label text="(Friends of friends ordered by mutual friends count)"/>
+                    </HBox>
+                    <TableView fx:id="suggestionsTable" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="sugUsernameCol" prefWidth="180.0" text="Username"/>
+                            <TableColumn fx:id="sugFirstNameCol" prefWidth="180.0" text="First Name"/>
+                            <TableColumn fx:id="sugLastNameCol" prefWidth="180.0" text="Last Name"/>
+                            <TableColumn fx:id="sugMutualCountCol" prefWidth="160.0" text="Mutual Friends"/>
+                        </columns>
+                    </TableView>
+                </VBox>
+            </Tab>
+
+            <!-- R4: Statistics -->
+            <Tab text="R4: Statistics">
+                <VBox spacing="12.0">
+                    <padding>
+                        <Insets bottom="15.0" left="15.0" right="15.0" top="15.0"/>
+                    </padding>
+                    <HBox alignment="CENTER_LEFT" spacing="10.0">
+                        <Button onAction="#handleGenerateStatistics" text="Refresh Statistics"/>
+                    </HBox>
+                    <HBox spacing="15.0" VBox.vgrow="ALWAYS">
+                        <PieChart fx:id="requestStatusPieChart" title="Friend Requests by Status" HBox.hgrow="ALWAYS"/>
+                        <BarChart fx:id="monthlyFriendshipsBarChart" title="New Friendships by Month" HBox.hgrow="ALWAYS">
+                            <xAxis>
+                                <CategoryAxis label="Month"/>
+                            </xAxis>
+                            <yAxis>
+                                <NumberAxis label="Friendships"/>
+                            </yAxis>
+                        </BarChart>
+                    </HBox>
+                </VBox>
+            </Tab>
+        </TabPane>
+    </center>
+</BorderPane>

@@ -20,21 +20,33 @@ dependencies {
     implementation "org.openjfx:javafx-controls:${javafxVersion}:${fxPlatform}"
     implementation "org.openjfx:javafx-fxml:${javafxVersion}:${fxPlatform}"
 
-    testImplementation platform('org.junit:junit-bom:5.10.0')
+    testImplementation platform('org.junit:junit-bom:5.10.2')
     testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testImplementation 'org.mockito:mockito-core:5.14.2'
+    testImplementation 'org.mockito:mockito-junit-jupiter:5.14.2'
 }
 
 java {
     modularity.inferModulePath = true
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(24)
+    }
 }
 
 sourceSets {
     main {
         java {
             srcDirs = ['src']
+            exclude 'test/**'
         }
         resources {
             srcDirs = ['src/resources']
+        }
+    }
+    test {
+        java {
+            srcDirs = ['src/test/java']
         }
     }
 }
